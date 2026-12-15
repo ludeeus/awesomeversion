@@ -168,10 +168,15 @@ class AwesomeVersion(str):
         return not self.__eq__(compareto)
 
     def __le__(self, compareto: object) -> bool:
-        return self.__eq__(compareto) or self.__lt__(compareto)
+        # __eq__ is string equality, so "1.0" != "1.0.0" even though
+        # neither is less or greater than the other. Deriving __le__ /
+        # __ge__ from __eq__ made both False for such pairs (and broke
+        # in_range() at equal bounds written with a different number of
+        # sections); derive them from the ordering instead.
+        return not self.__gt__(compareto)  # type: ignore[arg-type]
 
     def __ge__(self, compareto: object) -> bool:
-        return self.__eq__(compareto) or self.__gt__(compareto)
+        return not self.__lt__(compareto)  # type: ignore[arg-type]
 
     def __sub__(self, compareto: object) -> AwesomeVersionDiff:
         return self.diff(compareto)

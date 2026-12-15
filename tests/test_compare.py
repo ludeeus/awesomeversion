@@ -151,3 +151,33 @@ def test_falsy_compare(version: VersionType) -> None:
     assert not ver_a != version
     assert not ver_a > version
     assert not ver_a < version
+
+
+@pytest.mark.parametrize(
+    "version_a,version_b",
+    [
+        ("1.0", "1.0.0"),
+        ("1", "1.0"),
+        ("1.0.0", "1.0.0.0"),
+        ("2.1", "2.1.0"),
+    ],
+)
+def test_le_ge_for_equal_versions_with_different_sections(
+    version_a: str, version_b: str
+) -> None:
+    """Versions that are neither < nor > must be both <= and >=.
+
+    Equality is string-based, so these pairs are !=, but in_range()
+    at an equal bound must still hold.
+    """
+    ver_a = AwesomeVersion(version_a)
+    ver_b = AwesomeVersion(version_b)
+
+    assert not ver_a < ver_b
+    assert not ver_a > ver_b
+    assert ver_a <= ver_b
+    assert ver_a >= ver_b
+    assert ver_b <= ver_a
+    assert ver_b >= ver_a
+    assert ver_a.in_range(version_b, version_b)
+    assert ver_b.in_range(version_a, version_a)
